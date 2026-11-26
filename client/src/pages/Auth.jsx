@@ -10,23 +10,31 @@ export default function Auth({ mode }) {
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     document.title = `${isLogin ? 'Log in' : 'Create account'} | WarrantyVault`;
   }, [isLogin]);
 
-  const set = (k) => (e) => setForm((current) => ({ ...current, [k]: e.target.value }));
+  const set = (k) => (e) => {
+    setError('');
+    setForm((current) => ({ ...current, [k]: e.target.value }));
+  };
 
   const submit = async (e) => {
     e.preventDefault();
     setError('');
     setLoading(true);
     try {
-      if (isLogin) await login(form.email, form.password);
-      else await register(form.name, form.email, form.password);
+      const email = form.email.trim().toLowerCase();
+      if (isLogin) await login(email, form.password);
+      else await register(form.name.trim(), email, form.password);
       navigate('/', { replace: true });
     } catch (err) {
-      setError(err.response?.data?.message || 'Something went wrong. Please try again.');
+      setError(err.response?.data?.message
+        || (err.response
+          ? 'The sign-in service is temporarily unavailable. Please try again.'
+          : 'Unable to reach the sign-in service. Check your connection and try again.'));
     } finally {
       setLoading(false);
     }
@@ -60,12 +68,16 @@ export default function Auth({ mode }) {
       <div className="auth-panel">
         <div className="auth-card">
           <Link to="/" className="auth-back-link"><i className="bi bi-arrow-left" /> Back to sample vault</Link>
+          <span className="auth-eyebrow">{isLogin ? 'YOUR VAULT IS WAITING' : 'GET STARTED FOR FREE'}</span>
           <h3>{isLogin ? 'Welcome back' : 'Create your account'}</h3>
           <p className="text-muted mb-4">
             {isLogin ? 'Log in to access your warranty vault.' : 'Start organizing your warranties in seconds.'}
           </p>
 
-          {error && <div id="auth-error" className="alert alert-danger py-2 small" role="alert">{error}</div>}
+          {error && <div id="auth-error" className="auth-error" role="alert">
+            <i className="bi bi-exclamation-circle-fill" aria-hidden="true" />
+            <span>{error}</span>
+          </div>}
 
           <form onSubmit={submit} className="d-grid gap-3">
             {!isLogin && (
@@ -76,14 +88,20 @@ export default function Auth({ mode }) {
             )}
             <div>
               <label className="form-label" htmlFor="auth-email">Email address</label>
-              <input id="auth-email" name="email" type="email" autoComplete="email" className="form-control" value={form.email} onChange={set('email')} required placeholder="you@example.com" aria-describedby={error ? 'auth-error' : undefined} />
+              <input id="auth-email" name="email" type="email" autoComplete="email" autoCapitalize="none" spellCheck="false" className="form-control" value={form.email} onChange={set('email')} required placeholder="you@example.com" aria-describedby={error ? 'auth-error' : undefined} />
             </div>
             <div>
               <label className="form-label" htmlFor="auth-password">Password</label>
-              <input id="auth-password" name="password" type="password" autoComplete={isLogin ? 'current-password' : 'new-password'} className="form-control" value={form.password} onChange={set('password')} required minLength={6} placeholder="At least 6 characters" aria-describedby={error ? 'auth-error' : undefined} />
+              <div className="auth-password-wrap">
+                <input id="auth-password" name="password" type={showPassword ? 'text' : 'password'} autoComplete={isLogin ? 'current-password' : 'new-password'} className="form-control" value={form.password} onChange={set('password')} required minLength={6} placeholder={isLogin ? 'Enter your password' : 'At least 6 characters'} aria-describedby={error ? 'auth-error' : undefined} />
+                <button className="auth-password-toggle" type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword}>
+                  <i className={`bi ${showPassword ? 'bi-eye-slash' : 'bi-eye'}`} aria-hidden="true" />
+                </button>
+              </div>
             </div>
-            <button className="btn btn-primary w-100 py-2 mt-1" disabled={loading}>
-              {loading ? 'Please wait...' : isLogin ? 'Log in' : 'Create account'}
+            <button className="btn btn-primary w-100 py-2 mt-1 auth-submit" disabled={loading}>
+              {loading && <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />}
+              {loading ? 'Signing you in…' : isLogin ? 'Log in' : 'Create account'}
             </button>
           </form>
 

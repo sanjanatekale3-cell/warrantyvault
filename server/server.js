@@ -17,11 +17,27 @@ const app = express();
 // behind Render / other single-proxy deployments. Needed by the rate limiter.
 app.set('trust proxy', 1);
 
-const allowedOrigin = (process.env.CLIENT_URL || '').trim();
-if (!allowedOrigin) {
+const allowedOrigins = (process.env.CLIENT_URL || '')
+  .split(',')
+  .map((origin) => origin.trim().replace(/\/$/, ''))
+  .filter(Boolean);
+if (!allowedOrigins.length) {
   console.warn('⚠️  CLIENT_URL is not set. CORS will allow all origins (*). Set CLIENT_URL in production.');
 }
-app.use(cors({ origin: allowedOrigin || '*' }));
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin || !allowedOrigins.length) return callback(null, true);
+
+    const normalizedOrigin = origin.replace(/\/$/, '');
+    const isLocalDevelopmentOrigin = process.env.NODE_ENV !== 'production'
+      && /^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/.test(normalizedOrigin);
+
+    if (allowedOrigins.includes(normalizedOrigin) || isLocalDevelopmentOrigin) {
+      return callback(null, true);
+    }
+    return callback(new Error('Origin is not allowed by CORS'));
+  },
+}));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(morgan('dev'));

@@ -7,16 +7,18 @@ const signToken = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: 
 exports.register = async (req, res, next) => {
   try {
     const { name, email, password } = req.body;
-    if (!name || !email || !password)
+    const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+    const normalizedName = typeof name === 'string' ? name.trim() : '';
+    if (!normalizedName || !normalizedEmail || typeof password !== 'string' || !password)
       return res.status(400).json({ message: 'Name, email and password are required' });
     if (password.length < 6)
       return res.status(400).json({ message: 'Password must be at least 6 characters' });
 
-    const exists = await User.findOne({ email: email.toLowerCase() });
+    const exists = await User.findOne({ email: normalizedEmail });
     if (exists) return res.status(400).json({ message: 'An account with this email already exists' });
 
     const hash = await bcrypt.hash(password, 10);
-    const user = await User.create({ name, email, password: hash });
+    const user = await User.create({ name: normalizedName, email: normalizedEmail, password: hash });
 
     res.status(201).json({ token: signToken(user._id), user: user.toSafeObject() });
   } catch (err) { next(err); }
@@ -25,9 +27,11 @@ exports.register = async (req, res, next) => {
 exports.login = async (req, res, next) => {
   try {
     const { email, password } = req.body;
-    if (!email || !password) return res.status(400).json({ message: 'Email and password are required' });
+    const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+    if (!normalizedEmail || typeof password !== 'string' || !password)
+      return res.status(400).json({ message: 'Email and password are required' });
 
-    const user = await User.findOne({ email: email.toLowerCase() }).select('+password');
+    const user = await User.findOne({ email: normalizedEmail }).select('+password');
     if (!user) return res.status(401).json({ message: 'Invalid email or password' });
 
     const ok = await bcrypt.compare(password, user.password);

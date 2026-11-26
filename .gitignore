@@ -1,0 +1,27 @@
+@"
+node_modules/
+dist/
+build/
+
+# Environment files — NEVER commit these
+.env
+.env.*
+!.env.example
+client/.env.local
+
+# Uploads
+server/uploads/*
+!server/uploads/.gitkeep
+!server/uploads/photos/
+server/uploads/photos/*
+!server/uploads/photos/.gitkeep
+
+# Logs & OS junk
+*.log
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+"@ | Out-File -Encoding utf8 .gitignore

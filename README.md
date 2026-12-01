@@ -10,6 +10,7 @@ WarrantyVault is a web app for keeping product details, warranty dates, repair h
 - View warranty calendars, expiring warranties, and warranty history.
 - Review dashboard statistics and reports.
 - Configure email reminders; administrators can manage users and trigger reminder checks.
+- Explore the full app with a read-only demo account from the public home page.
 
 ## Tech stack
 
@@ -60,6 +61,12 @@ WarrantyVault is a web app for keeping product details, warranty dates, repair h
    VITE_API_URL=http://localhost:5000/api
    ```
 
+## Interactive demo
+
+The public home page's **Try the interactive demo** button opens a dedicated demo account without asking visitors to register or sign in. The server creates this account and seeds example products, service records, and downloadable sample documents at startup. Dashboard, warranty, calendar, documents, and report views use the same sample data.
+
+The demo is read-only: the API rejects changes to demo data, and editing controls are hidden in the interface. The demo account has no usable password and cannot access the administrator area. Keep `JWT_SECRET` configured as a deployment secret.
+
 Keep environment files and credentials out of source control. The repository's `.gitignore` excludes local environment files.
 
 ## Optional email reminders
@@ -89,7 +96,7 @@ The frontend production build is written to `client/dist`. Start the server outs
 
 ## API areas
 
-- `/api/auth` — registration, login, and current user
+- `/api/auth` — registration, login, demo access, and current user
 - `/api/products` — products and warranty information
 - `/api/services` — service records
 - `/api/documents` — supporting documents

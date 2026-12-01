@@ -5,12 +5,14 @@ import Modal from '../components/Modal';
 import ProductForm from '../components/ProductForm';
 import ProductPhoto from '../components/ProductPhoto';
 import StatusBadge from '../components/StatusBadge';
+import { useAuth } from '../context/AuthContext';
 import { catIcon, date, daysLabel, warrantyProgress, exportProductsCsv } from '../utils/format';
 import { downloadAuthenticatedFile } from '../utils/download';
 
 const CATEGORIES = ['Mobile', 'Laptop', 'TV', 'Home Appliance', 'Camera', 'Other'];
 
 export default function Products() {
+  const { user } = useAuth();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -44,7 +46,7 @@ export default function Products() {
   }, [load]);
 
   useEffect(() => {
-    if (wantsNew) {
+    if (wantsNew && !user?.isDemo) {
       setEditing(null);
       setModalOpen(true);
       const nextParams = new URLSearchParams(params);
@@ -52,7 +54,7 @@ export default function Products() {
       setParams(nextParams, { replace: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wantsNew]);
+  }, [wantsNew, user?.isDemo]);
 
   const openCreate = () => { setEditing(null); setModalOpen(true); };
   const openEdit = (p) => { setEditing(p); setModalOpen(true); };
@@ -126,9 +128,11 @@ export default function Products() {
         <button className="btn btn-soft" onClick={downloadReport}>
           <i className="bi bi-file-earmark-pdf me-1" />Export PDF
         </button>
-        <button className="btn btn-primary" onClick={openCreate}>
-          <i className="bi bi-plus-lg me-1" />Add Product
-        </button>
+        {!user?.isDemo && (
+          <button className="btn btn-primary" onClick={openCreate}>
+            <i className="bi bi-plus-lg me-1" />Add Product
+          </button>
+        )}
       </div>
 
       {error && <div className="alert alert-danger">{error}</div>}
@@ -140,7 +144,7 @@ export default function Products() {
           <i className="bi bi-box-seam" />
           <h5>No products found</h5>
           <p className="text-muted">Add your first product to start tracking its warranty.</p>
-          <button className="btn btn-primary" onClick={openCreate}>Add Product</button>
+          {!user?.isDemo && <button className="btn btn-primary" onClick={openCreate}>Add Product</button>}
         </div>
       ) : (
         <div className="product-grid">
@@ -163,12 +167,16 @@ export default function Products() {
               </div>
               <div className="d-flex gap-2">
                 <Link to={`/products/${p._id}`} className="btn btn-sm btn-soft flex-fill">View</Link>
-                <button className="btn btn-sm btn-soft" onClick={() => openEdit(p)} title="Edit">
-                  <i className="bi bi-pencil" />
-                </button>
-                <button className="btn btn-sm btn-soft danger" onClick={() => remove(p)} title="Delete">
-                  <i className="bi bi-trash3" />
-                </button>
+                {!user?.isDemo && (
+                  <>
+                    <button className="btn btn-sm btn-soft" onClick={() => openEdit(p)} title="Edit">
+                      <i className="bi bi-pencil" />
+                    </button>
+                    <button className="btn btn-sm btn-soft danger" onClick={() => remove(p)} title="Delete">
+                      <i className="bi bi-trash3" />
+                    </button>
+                  </>
+                )}
               </div>
             </div>
           ))}

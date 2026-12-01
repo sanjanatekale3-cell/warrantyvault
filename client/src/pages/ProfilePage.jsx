@@ -58,7 +58,9 @@ export default function ProfilePage() {
 
       <div className="card-surface">
         <h5 className="section-title mb-3">Account settings</h5>
-        <form onSubmit={save} className="row g-3">
+        {user?.isDemo ? (
+          <p className="text-muted small mb-0">Settings are read-only in the demo account.</p>
+        ) : <form onSubmit={save} className="row g-3">
           <div className="col-md-6">
             <label className="form-label">Reminder email alerts</label>
             <select className="form-select" value={form.emailReminders ? 'true' : 'false'} onChange={(e) => setForm({ ...form, emailReminders: e.target.value === 'true' })}>
@@ -74,7 +76,7 @@ export default function ProfilePage() {
             <button className="btn btn-primary" type="submit" disabled={saving}>{saving ? 'Saving...' : 'Save preferences'}</button>
           </div>
           {saved && <div className="col-12"><div className="alert alert-success py-2 mb-0">Preferences updated.</div></div>}
-        </form>
+        </form>}
       </div>
     </div>
   );

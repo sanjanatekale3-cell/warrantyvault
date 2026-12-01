@@ -47,7 +47,9 @@ export default function Settings() {
           </div>
         </div>
         {flash && <div className={`alert alert-${flashType} py-2 small`} role="status">{flash}</div>}
-        <form onSubmit={save} className="d-grid gap-3">
+        {user?.isDemo ? (
+          <p className="text-muted small mb-0">Settings are read-only in the demo account.</p>
+        ) : <form onSubmit={save} className="d-grid gap-3">
           <div className="form-check form-switch">
             <input className="form-check-input" type="checkbox" id="emailReminders"
               checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
@@ -77,7 +79,7 @@ export default function Settings() {
               {saving ? 'Saving…' : 'Save preferences'}
             </button>
           </div>
-        </form>
+        </form>}
       </div>
 
       <div className="card-surface">

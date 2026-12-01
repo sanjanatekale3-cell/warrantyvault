@@ -37,6 +37,11 @@ function RootLayout() {
   return <Layout />;
 }
 
+function DemoWriteRoute({ children }) {
+  const { user } = useAuth();
+  return user?.isDemo ? <Navigate to="/products" replace /> : children;
+}
+
 export default function App() {
   const { user } = useAuth();
 
@@ -48,11 +53,11 @@ export default function App() {
       <Route path="/" element={<RootLayout />}>
         <Route index element={<Dashboard />} />
         <Route path="products" element={<Products />} />
-        <Route path="products/add" element={<ProductAddPage />} />
+        <Route path="products/add" element={<DemoWriteRoute><ProductAddPage /></DemoWriteRoute>} />
         <Route path="products/:id" element={<ProductDetail />} />
-        <Route path="products/:id/edit" element={<ProductEditPage />} />
+        <Route path="products/:id/edit" element={<DemoWriteRoute><ProductEditPage /></DemoWriteRoute>} />
         <Route path="services" element={<Services />} />
-        <Route path="services/add" element={<ServiceAddPage />} />
+        <Route path="services/add" element={<DemoWriteRoute><ServiceAddPage /></DemoWriteRoute>} />
         <Route path="documents" element={<Documents />} />
         <Route path="calendar" element={<CalendarPage />} />
         <Route path="warranties/expiring" element={<ExpiringWarrantiesPage />} />

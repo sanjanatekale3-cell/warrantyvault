@@ -9,6 +9,7 @@ const { notFound, errorHandler } = require('./middleware/error');
 const User = require('./models/User');
 const ReminderDelivery = require('./models/ReminderDelivery');
 const ReminderRun = require('./models/ReminderRun');
+const seedDemoData = require('./utils/seedDemoData');
 const { startReminderScheduler } = require('./utils/reminderScheduler');
 
 const app = express();
@@ -72,6 +73,7 @@ async function seedAdmin() {
 async function startServer() {
   await connectDB();
   await Promise.all([ReminderDelivery.createIndexes(), ReminderRun.createIndexes()]);
+  await seedDemoData();
   await seedAdmin();
   if ((process.env.REMINDER_SCHEDULER_ENABLED || 'true').trim().toLowerCase() === 'false') {
     console.log('In-process reminder scheduler disabled; use the dedicated scheduled job.');

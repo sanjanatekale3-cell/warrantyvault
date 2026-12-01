@@ -128,12 +128,20 @@ export default function Layout() {
           >
             <i className={`bi ${theme === 'dark' ? 'bi-sun' : 'bi-moon-stars'}`} />
           </button>
-          <Link to="/products/add" className="btn btn-primary btn-sm">
-            <i className="bi bi-plus-lg me-1" />Add Product
-          </Link>
+          {!user?.isDemo && (
+            <Link to="/products/add" className="btn btn-primary btn-sm">
+              <i className="bi bi-plus-lg me-1" />Add Product
+            </Link>
+          )}
         </header>
 
         <main className="content">
+          {user?.isDemo && (
+            <div className="alert alert-info py-2 small" role="status">
+              <i className="bi bi-eye me-2" />Demo account: sample data is read-only. Sign up to manage your own vault.
+              <Link to="/register" className="alert-link ms-1">Create an account</Link>
+            </div>
+          )}
           <Outlet />
         </main>
       </div>

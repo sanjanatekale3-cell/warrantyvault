@@ -1,9 +1,10 @@
 const router = require('express').Router();
 const protect = require('../middleware/auth');
+const demoReadOnly = require('../middleware/demoReadOnly');
 const uploadImage = require('../middleware/uploadImage');
 const c = require('../controllers/productController');
 
-router.use(protect);
+router.use(protect, demoReadOnly);
 
 router.route('/').get(c.getProducts).post(c.createProduct);
 router.route('/:id').get(c.getProduct).put(c.updateProduct).delete(c.deleteProduct);

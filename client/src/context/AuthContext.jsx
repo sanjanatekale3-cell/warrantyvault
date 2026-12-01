@@ -39,6 +39,12 @@ export function AuthProvider({ children }) {
     return data.user;
   };
 
+  const demoLogin = async () => {
+    const { data } = await api.post('/auth/demo');
+    persist(data);
+    return data.user;
+  };
+
   const register = async (name, email, password) => {
     const { data } = await api.post('/auth/register', { name, email, password });
     persist(data);
@@ -61,7 +67,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, refresh }}>
+    <AuthContext.Provider value={{ user, loading, login, demoLogin, register, logout, refresh }}>
       {children}
     </AuthContext.Provider>
   );

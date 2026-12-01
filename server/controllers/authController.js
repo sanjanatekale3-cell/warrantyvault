@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
+const { DEMO_EMAIL } = require('../config/demo');
 
 const signToken = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '7d' });
 
@@ -36,6 +37,15 @@ exports.login = async (req, res, next) => {
 
     const ok = await bcrypt.compare(password, user.password);
     if (!ok) return res.status(401).json({ message: 'Invalid email or password' });
+
+    res.json({ token: signToken(user._id), user: user.toSafeObject() });
+  } catch (err) { next(err); }
+};
+
+exports.demoLogin = async (req, res, next) => {
+  try {
+    const user = await User.findOne({ email: DEMO_EMAIL, isDemo: true });
+    if (!user) return res.status(503).json({ message: 'The demo account is not available right now' });
 
     res.json({ token: signToken(user._id), user: user.toSafeObject() });
   } catch (err) { next(err); }

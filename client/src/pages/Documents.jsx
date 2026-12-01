@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api/axios';
+import { useAuth } from '../context/AuthContext';
 import { date } from '../utils/format';
 import { downloadAuthenticatedFile } from '../utils/download';
 
 export default function Documents() {
+  const { user } = useAuth();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -58,7 +60,7 @@ export default function Documents() {
             <div className="product-card" key={d._id}>
               <div className="d-flex justify-content-between align-items-start">
                 <span className="product-avatar">
-                  <i className={`bi ${d.mimeType === 'application/pdf' ? 'bi-file-earmark-pdf' : 'bi-file-earmark-image'}`} />
+                  <i className={`bi ${d.mimeType === 'application/pdf' ? 'bi-file-earmark-pdf' : d.mimeType?.startsWith('image/') ? 'bi-file-earmark-image' : 'bi-file-earmark-text'}`} />
                 </span>
                 <span className="pill muted">{d.docType}</span>
               </div>
@@ -70,9 +72,11 @@ export default function Documents() {
                 <button className="btn btn-sm btn-soft flex-fill" onClick={() => download(d)}>
                   <i className="bi bi-download me-1" />Download
                 </button>
-                <button className="btn btn-sm btn-soft danger" onClick={() => remove(d._id)}>
-                  <i className="bi bi-trash3" />
-                </button>
+                {!user?.isDemo && (
+                  <button className="btn btn-sm btn-soft danger" onClick={() => remove(d._id)}>
+                    <i className="bi bi-trash3" />
+                  </button>
+                )}
               </div>
             </div>
           ))}

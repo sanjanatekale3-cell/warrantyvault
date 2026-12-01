@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import api from '../api/axios';
+import { useAuth } from '../context/AuthContext';
 import Modal from '../components/Modal';
 import ProductForm from '../components/ProductForm';
 import ProductPhoto from '../components/ProductPhoto';
@@ -17,6 +18,7 @@ const emptyService = {
 };
 
 export default function ProductDetail() {
+  const { user } = useAuth();
   const { id } = useParams();
   const navigate = useNavigate();
 
@@ -203,14 +205,16 @@ export default function ProductDetail() {
               {product.serialNumber ? ` · SN ${product.serialNumber}` : ''}
             </p>
           </div>
-          <div className="d-flex gap-2">
-            <button className="btn btn-soft btn-sm" onClick={() => setEditOpen(true)}>
-              <i className="bi bi-pencil me-1" />Edit
-            </button>
-            <button className="btn btn-soft btn-sm danger" onClick={deleteProduct}>
-              <i className="bi bi-trash3 me-1" />Delete
-            </button>
-          </div>
+          {!user?.isDemo && (
+            <div className="d-flex gap-2">
+              <button className="btn btn-soft btn-sm" onClick={() => setEditOpen(true)}>
+                <i className="bi bi-pencil me-1" />Edit
+              </button>
+              <button className="btn btn-soft btn-sm danger" onClick={deleteProduct}>
+                <i className="bi bi-trash3 me-1" />Delete
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="row g-4 mt-1">
@@ -264,30 +268,36 @@ export default function ProductDetail() {
             )}
           </div>
           <div className="col-md-7 d-flex flex-column gap-2">
-            <label className="form-label mb-0" htmlFor="product-photo-input">
-              {product.photo ? 'Replace photo' : 'Upload a photo'}
-            </label>
-            <input
-              id="product-photo-input"
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              className="form-control form-control-sm"
-              onChange={uploadPhoto}
-              disabled={photoBusy}
-            />
-            {product.photo && (
-              <button
-                type="button"
-                className="btn btn-soft btn-sm danger align-self-start"
-                onClick={removePhoto}
-                disabled={photoBusy}
-              >
-                <i className="bi bi-trash3 me-1" />Remove photo
-              </button>
+            {user?.isDemo ? (
+              <p className="small text-muted mb-0">Photo uploads are disabled in the read-only demo.</p>
+            ) : (
+              <>
+                <label className="form-label mb-0" htmlFor="product-photo-input">
+                  {product.photo ? 'Replace photo' : 'Upload a photo'}
+                </label>
+                <input
+                  id="product-photo-input"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  className="form-control form-control-sm"
+                  onChange={uploadPhoto}
+                  disabled={photoBusy}
+                />
+                {product.photo && (
+                  <button
+                    type="button"
+                    className="btn btn-soft btn-sm danger align-self-start"
+                    onClick={removePhoto}
+                    disabled={photoBusy}
+                  >
+                    <i className="bi bi-trash3 me-1" />Remove photo
+                  </button>
+                )}
+                <small className="text-muted">
+                  JPG, PNG or WEBP up to 3MB. {photoBusy ? 'Working…' : ''}
+                </small>
+              </>
             )}
-            <small className="text-muted">
-              JPG, PNG or WEBP up to 3MB. {photoBusy ? 'Working…' : ''}
-            </small>
           </div>
         </div>
       </div>
@@ -298,9 +308,11 @@ export default function ProductDetail() {
           <div className="card-surface h-100">
             <div className="d-flex justify-content-between align-items-center mb-3">
               <h5 className="section-title mb-0">Service & repair records</h5>
-              <button className="btn btn-primary btn-sm" onClick={() => setServiceOpen(true)}>
-                <i className="bi bi-plus-lg me-1" />Add record
-              </button>
+              {!user?.isDemo && (
+                <button className="btn btn-primary btn-sm" onClick={() => setServiceOpen(true)}>
+                  <i className="bi bi-plus-lg me-1" />Add record
+                </button>
+              )}
             </div>
 
             {services.length === 0 ? (
@@ -318,9 +330,11 @@ export default function ProductDetail() {
                       <p className="small text-muted mb-1">{s.description}</p>
                       {s.serviceCenter && <small className="text-muted"><i className="bi bi-geo-alt me-1" />{s.serviceCenter}</small>}
                     </div>
-                    <button className="icon-btn danger" onClick={() => deleteService(s._id)} title="Delete">
-                      <i className="bi bi-trash3" />
-                    </button>
+                    {!user?.isDemo && (
+                      <button className="icon-btn danger" onClick={() => deleteService(s._id)} title="Delete">
+                        <i className="bi bi-trash3" />
+                      </button>
+                    )}
                   </div>
                 ))}
               </div>
@@ -333,7 +347,7 @@ export default function ProductDetail() {
           <div className="card-surface h-100">
             <h5 className="section-title mb-3">Documents</h5>
 
-            <form onSubmit={uploadDoc} className="d-grid gap-2 mb-3">
+            {!user?.isDemo && <form onSubmit={uploadDoc} className="d-grid gap-2 mb-3">
               <input className="form-control form-control-sm" placeholder="Document title (optional)"
                 value={docTitle} onChange={(e) => setDocTitle(e.target.value)} />
               <div className="d-flex gap-2">
@@ -349,7 +363,7 @@ export default function ProductDetail() {
               <button className="btn btn-primary btn-sm" disabled={docBusy}>
                 {docBusy ? 'Uploading...' : 'Upload document'}
               </button>
-            </form>
+            </form>}
 
             {documents.length === 0 ? (
               <div className="empty-state small"><i className="bi bi-folder2-open" /><p className="mb-0">No documents uploaded.</p></div>
@@ -358,7 +372,7 @@ export default function ProductDetail() {
                 {documents.map((d) => (
                   <div className="doc-row" key={d._id}>
                     <span className="doc-icon">
-                      <i className={`bi ${d.mimeType === 'application/pdf' ? 'bi-file-earmark-pdf' : 'bi-file-earmark-image'}`} />
+                      <i className={`bi ${d.mimeType === 'application/pdf' ? 'bi-file-earmark-pdf' : d.mimeType?.startsWith('image/') ? 'bi-file-earmark-image' : 'bi-file-earmark-text'}`} />
                     </span>
                     <div className="flex-grow-1 min-w-0">
                       <strong className="small d-block text-truncate">{d.title}</strong>
@@ -367,9 +381,11 @@ export default function ProductDetail() {
                     <button type="button" className="icon-btn" title="Download" onClick={() => downloadDoc(d)}>
                       <i className="bi bi-download" />
                     </button>
-                    <button className="icon-btn danger" title="Delete" onClick={() => deleteDoc(d._id)}>
-                      <i className="bi bi-trash3" />
-                    </button>
+                    {!user?.isDemo && (
+                      <button className="icon-btn danger" title="Delete" onClick={() => deleteDoc(d._id)}>
+                        <i className="bi bi-trash3" />
+                      </button>
+                    )}
                   </div>
                 ))}
               </div>

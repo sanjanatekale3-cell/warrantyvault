@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api/axios';
+import { useAuth } from '../context/AuthContext';
 import { date, money } from '../utils/format';
 
 export default function Services() {
+  const { user } = useAuth();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -41,9 +43,11 @@ export default function Services() {
           <h5 className="section-title mb-1">All service records</h5>
           <p className="text-muted small mb-0">{items.length} records · total spend {money(total)}</p>
         </div>
-        <Link to="/services/add" className="btn btn-primary btn-sm">
-          <i className="bi bi-plus-lg me-1" />Add service record
-        </Link>
+        {!user?.isDemo && (
+          <Link to="/services/add" className="btn btn-primary btn-sm">
+            <i className="bi bi-plus-lg me-1" />Add service record
+          </Link>
+        )}
       </div>
 
       {items.length === 0 ? (
@@ -60,7 +64,7 @@ export default function Services() {
               <thead>
                 <tr>
                   <th>Product</th><th>Type</th><th>Date</th><th>Description</th>
-                  <th className="text-end">Cost</th><th />
+                  <th className="text-end">Cost</th>{!user?.isDemo && <th />}
                 </tr>
               </thead>
               <tbody>
@@ -76,11 +80,13 @@ export default function Services() {
                     <td className="small">{date(r.serviceDate)}</td>
                     <td className="small text-muted" style={{ maxWidth: 260 }}>{r.description}</td>
                     <td className="text-end fw-semibold">{money(r.cost)}</td>
-                    <td className="text-end">
-                      <button className="icon-btn danger" onClick={() => remove(r._id)} title="Delete">
-                        <i className="bi bi-trash3" />
-                      </button>
-                    </td>
+                    {!user?.isDemo && (
+                      <td className="text-end">
+                        <button className="icon-btn danger" onClick={() => remove(r._id)} title="Delete">
+                          <i className="bi bi-trash3" />
+                        </button>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>

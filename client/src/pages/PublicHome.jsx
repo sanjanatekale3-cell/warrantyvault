@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 const samples = [
   {
@@ -7,9 +8,9 @@ const samples = [
     brand: 'Apple',
     category: 'Mobile',
     icon: 'bi-phone',
-    status: 'Active',
+    status: 'Expiring soon',
     statusClass: 'active',
-    daysRemaining: 45,
+    daysRemaining: 12,
   },
   {
     name: 'Dell XPS 13',
@@ -23,11 +24,20 @@ const samples = [
   {
     name: 'Samsung 4K Smart TV',
     brand: 'Samsung',
-    category: 'TV & home',
+    category: 'TV',
     icon: 'bi-tv',
     status: 'Active',
     statusClass: 'active',
     daysRemaining: 90,
+  },
+  {
+    name: 'Canon EOS R50',
+    brand: 'Canon',
+    category: 'Camera',
+    icon: 'bi-camera',
+    status: 'Active',
+    statusClass: 'active',
+    daysRemaining: 180,
   },
 ];
 
@@ -60,9 +70,27 @@ function formatSampleCountdown(daysRemaining) {
 }
 
 export default function PublicHome() {
+  const { demoLogin } = useAuth();
+  const navigate = useNavigate();
+  const [demoLoading, setDemoLoading] = useState(false);
+  const [demoError, setDemoError] = useState('');
+
   useEffect(() => {
     document.title = 'WarrantyVault — Digital Warranty Manager';
   }, []);
+
+  const openDemo = async () => {
+    setDemoLoading(true);
+    setDemoError('');
+    try {
+      await demoLogin();
+      navigate('/', { replace: true });
+    } catch (error) {
+      setDemoError(error.response?.data?.message || 'Unable to open the demo right now. Please try again.');
+    } finally {
+      setDemoLoading(false);
+    }
+  };
 
   return (
     <div className="public-page">
@@ -87,20 +115,21 @@ export default function PublicHome() {
               <span className="public-eyebrow"><i className="bi bi-stars" /> LESS SEARCHING. MORE PEACE OF MIND.</span>
               <h1>Keep every warranty <span>within reach.</span></h1>
               <p className="public-hero-description">
-                Receipts, coverage dates, and repair history—together in one simple place.
-                Take a look around first. No account needed.
+                Explore a complete sample vault with no sign-in or sign-up. Your own account stays private.
               </p>
               <div className="public-hero-actions">
-                <a className="btn btn-primary public-primary-cta" href="#samples">
-                  Explore sample warranties <i className="bi bi-arrow-down" />
+                <button className="btn btn-primary public-primary-cta" type="button" onClick={openDemo} disabled={demoLoading}>
+                  {demoLoading ? 'Opening demo…' : 'Try the interactive demo'}
+                  {!demoLoading && <i className="bi bi-arrow-right" />}
+                </button>
+                <a className="public-secondary-cta" href="#samples">
+                  See sample warranties <i className="bi bi-arrow-down" />
                 </a>
-                <Link className="public-secondary-cta" to="/register">
-                  Start my own vault <i className="bi bi-arrow-right" />
-                </Link>
               </div>
+              {demoError && <div className="alert alert-danger mt-3 mb-0 py-2 small" role="alert">{demoError}</div>}
               <div className="public-reassurance">
-                <span><i className="bi bi-eye" /> Browse samples freely</span>
-                <span><i className="bi bi-person-lock" /> Sign in to add your own</span>
+                <span><i className="bi bi-eye" /> Sample data throughout the app</span>
+                <span><i className="bi bi-lock" /> Read-only demo</span>
               </div>
             </div>
 
@@ -117,11 +146,11 @@ export default function PublicHome() {
                 <div className="public-preview-stats">
                   <div className="public-preview-stat">
                     <span className="public-preview-stat-icon purple"><i className="bi bi-box-seam" /></span>
-                    <span><strong>3</strong><small>products</small></span>
+                    <span><strong>4</strong><small>products</small></span>
                   </div>
                   <div className="public-preview-stat">
                     <span className="public-preview-stat-icon green"><i className="bi bi-shield-check" /></span>
-                    <span><strong>2</strong><small>covered</small></span>
+                    <span><strong>3</strong><small>covered</small></span>
                   </div>
                   <div className="public-preview-stat">
                     <span className="public-preview-stat-icon rose"><i className="bi bi-shield-x" /></span>
